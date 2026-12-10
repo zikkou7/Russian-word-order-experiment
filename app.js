@@ -1,5 +1,5 @@
 /* GitHub Pages frontend. Configure APPS_SCRIPT_URL in this file before deployment. */
-const APPS_SCRIPT_URL = 'PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE';
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz2hIIeRFYRs2fXDPtHiUuPtHyC9y9BO3fTOoZ5MwCW0ID9PnRiZahdiNtdGTGQUu1l/exec';
 const EMAIL = 'matrosovavaleria405@gmail.com';
 const app = document.getElementById('app');
 const progressFill = document.getElementById('progressFill');
