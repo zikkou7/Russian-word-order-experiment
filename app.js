@@ -53,7 +53,7 @@ ${field('healthScreen','Есть ли у вас диагностированны
 function renderQuestionnaire(){stage='questionnaire';setProgress(10);if(isBilingual)renderBilingualQuestionnaire();else renderMonolingualQuestionnaire();}
 function renderMonolingualQuestionnaire(){panel(`<h1>Анкета</h1><p class="muted">Пожалуйста, ответьте на вопросы. Не указывайте имя или фамилию.</p><form id="questionnaireForm">
 <div class="field"><label>Ваш индивидуальный код участника</label><div class="note"><strong>${participant.participant_code}</strong><p class="small">Используйте этот код для обозначения своих ответов. Он не содержит даты рождения или инициалов.</p></div><input type="hidden" name="participant_code" value="${participant.participant_code}"></div>
-${field('gender','Пол','radio',{options:['Мужской','Женский','Предпочитаю не указывать']})}
+${field('gender','Пол','radio',{options:['Мужской','Женский']})}
 ${field('native_language','Родной язык','radio',{options:['Русский','Другой']})}
 ${field('native_language_other','Если выбрали «Другой», укажите язык','text',{required:false})}
 ${field('other_native_languages','Другие родные языки (если есть)','text',{required:false})}
