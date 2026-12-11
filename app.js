@@ -123,7 +123,91 @@ ${field('gender','Пол','radio',{options:['Мужчина','Женщина']})
 function renderInstructions(){stage='instructions';setProgress(18);panel(`<h1>Инструкция</h1><p>Пожалуйста, внимательно прочитайте инструкцию.</p><p>Вам будут предъявляться контекстные предложения и три слова в начальной форме, выделенные крупным шрифтом. Ваше задание — прочитать контекст и самостоятельно составить ответ, используя все три слова. Вы можете изменять их форму.</p><div class="note"><strong>Пример</strong><p>— Привет! Как дела?</p><p><strong>Слова для ответа:</strong> ХОРОШО, Я, ВСЁ, У</p><p><strong>Ответ:</strong> У меня всё хорошо.</p></div><p>Старайтесь выполнять задания, не задумываясь слишком долго. Помните, что нет правильных и неправильных ответов, мы не проверяем ваши знания.</p><p>Во время эксперимента вам будет предложен отдых после каждых 20 заданий. Перед каждым заданием в центре экрана на короткое время появится крест. После него появится контекст и слова для ответа. Введите ответ в поле внизу и нажмите «Далее».</p><div class="buttons"><button id="startButton" class="btn">Начать эксперимент</button></div>`);document.getElementById('startButton').addEventListener('click',startExperiment);}
 async function loadStimuli(){const r=await fetch('stimuli.json');if(!r.ok)throw new Error('Не удалось загрузить список стимулов');return r.json();}
 function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
-async function startExperiment(){try{const data=await loadStimuli();assignedList=1+Math.floor(Math.random()*3);trials=shuffle(data.lists[assignedList-1]).map((t,i)=>({...t,displayWords:shuffle(t.words),presentationIndex:i+1}));trialIndex=0;completedTrials=[];experimentStart=performance.now();showFixation();}catch(err){panel(`<h1>Ошибка загрузки</h1><p>${escapeHtml(err.message)}. Проверьте, что файл stimuli.json размещён рядом с index.html.</p>`);}}
+
+async function allocateList() {
+  return new Promise((resolve, reject) => {
+    const frame = document.getElementById('saveFrame');
+    if (!frame) {
+      reject(new Error('Не найден iframe для связи с сервером'));
+      return;
+    }
+
+    let finished = false;
+
+    const cleanup = () => {
+      window.removeEventListener('message', onMessage);
+      clearTimeout(timer);
+    };
+
+    const finish = (callback, value) => {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      callback(value);
+    };
+
+    const onMessage = (event) => {
+      if (!event.data || event.data.type !== 'word-order-save') return;
+
+      const message = String(event.data.message || '');
+      const match = message.match(/assigned_list:(\d+)/);
+
+      if (event.data.ok && match && Number(match[1]) >= 1 && Number(match[1]) <= 3) {
+        finish(resolve, Number(match[1]));
+      } else {
+        finish(reject, new Error('Не удалось получить номер списка от сервера'));
+      }
+    };
+
+    const timer = setTimeout(() => {
+      finish(reject, new Error('Сервер не ответил при назначении списка. Попробуйте позже.'));
+    }, 15000);
+
+    window.addEventListener('message', onMessage);
+
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = APPS_SCRIPT_URL;
+    form.target = 'saveFrame';
+    form.style.display = 'none';
+
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'payload';
+    input.value = JSON.stringify({
+      action: 'allocate_list',
+      group: group
+    });
+
+    form.appendChild(input);
+    document.body.appendChild(form);
+    form.submit();
+    setTimeout(() => form.remove(), 2000);
+  });
+}
+
+
+async function startExperiment() {
+  try {
+    const data = await loadStimuli();
+
+    assignedList = await allocateList();
+
+    trials = shuffle(data.lists[assignedList - 1]).map((t, i) => ({
+      ...t,
+      displayWords: shuffle(t.words),
+      presentationIndex: i + 1
+    }));
+
+    trialIndex = 0;
+    completedTrials = [];
+    experimentStart = performance.now();
+    showFixation();
+  } catch (err) {
+    panel(`<h1>Ошибка запуска</h1><p>${escapeHtml(err.message)}. Попробуйте обновить страницу или сообщите исследователю.</p>`);
+  }
+}
+
 function showFixation(){stage='fixation';setProgress(20+70*(trialIndex/60));panel('<div class="cross">+</div>');fixationTimer=setTimeout(showTrial,500);}
 function showTrial(){stage='trial';const t=trials[trialIndex];currentTrialStart=performance.now();setProgress(20+70*(trialIndex/60));panel(`<div class="trial-footer"><span class="pill">Задание ${trialIndex+1} из ${trials.length}</span><span class="counter">Прочитайте контекст и составьте ответ</span></div><div class="trial-context">${escapeHtml(t.context)}</div><div class="word-label">Слова для ответа</div><div class="wordbank">${t.displayWords.map(w=>`<span class="word-chip">${escapeHtml(w.toLocaleUpperCase('ru-RU'))}</span>`).join('')}</div><form id="answerForm" class="answer-area"><label for="answer" class="field"><strong>Ваш ответ</strong></label><input id="answer" name="answer" class="answer-input" type="text" autocomplete="off" required aria-label="Введите ответ"><div class="trial-footer"><span class="small">Введите полное предложение.</span><button class="btn" type="submit">${trialIndex===trials.length-1?'Завершить':'Далее'}</button></div></form>`);const input=document.getElementById('answer');input.focus();document.getElementById('answerForm').addEventListener('submit',e=>{e.preventDefault();const answer=input.value.trim();if(!answer)return;const rt=Math.round(performance.now()-currentTrialStart);const classified=classifyOrder(answer,t);if(['он','она','оно','они'].includes(norm(t.object))){classified.review=true;if(classified.confidence==='высокая')classified.confidence='средняя';}completedTrials.push({id:t.id,list:assignedList,condition:t.condition,context:t.context,subject:t.subject,object:t.object,verb:t.verb,display_words:t.displayWords.join(' | '),answer,order:classified.order,order_confidence:classified.confidence,needs_manual_review:classified.review,rt_ms:rt});trialIndex++;if(trialIndex>=trials.length){renderSave();}else if(trialIndex%20===0){renderBreak();}else{showFixation();}});}
 function renderBreak(){stage='break';setProgress(20+70*(trialIndex/trials.length));panel(`<div class="break-screen"><h1>Сейчас вы можете отдохнуть.</h1><p>Когда будете готовы, нажмите на кнопку.</p><div class="buttons"><button class="btn" id="continueExperiment">Продолжить эксперимент</button></div></div>`);document.getElementById('continueExperiment').addEventListener('click',showFixation);}
