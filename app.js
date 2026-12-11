@@ -24,21 +24,29 @@ function field(name,label,type='text',opts={}){
 function readForm(form){const out={};new FormData(form).forEach((v,k)=>{if(out[k]!==undefined){out[k]=Array.isArray(out[k])?[...out[k],v]:[out[k],v]}else out[k]=v});return out;}
 function makeCode(){return 'YK-'+Math.random().toString(36).slice(2,8).toUpperCase();}
 function renderConsent(){stage='consent';setProgress(3);const duration=isBilingual?'20–25':'12–15';panel(`<h1>Здравствуйте!</h1>
+
 <p>Спасибо, что согласились принять участие в нашем эксперименте.</p>
-<p>Этот эксперимент посвящён вопросу о том, как люди, владеющие одним или двумя языками, читают и самостоятельно составляют предложения.</p>
-<p>Эксперимент займёт примерно <strong>${duration} минут</strong>. Сначала нужно будет ознакомиться с информированным согласием, ответить на вопросы анкеты ${isBilingual?'о языковом опыте и владении языками':''}, прочитать инструкцию, а затем выполнять задание: читать контекст и печатать ответ. Проходите эксперимент на компьютере, ноутбуке или планшете.</p>
-<p>Вы можете участвовать, если вам исполнилось 18 лет и у вас нет диагностированных психических или неврологических расстройств. ${isBilingual?'Для этой группы также необходимо, чтобы вы с раннего детства владели якутским и русским языками.':''}</p>
-<div class="consent-copy"><h2>Информированное согласие</h2>
+
+<p>Мы исследуем то, как люди, владеющие одним или двумя языками, читают предложения.</p>
+
+<p>Эксперимент займёт примерно <strong>20–25 минут</strong>. Сначала нужно будет ознакомиться с информированным согласием, ответить на вопросы анкеты о языковом опыте и владении языками, прочитать инструкцию, а затем выполнять задание: читать контекстные предложения и печатать ответ. Проходите эксперимент на компьютере, ноутбуке или планшете.</p>
+
+<p>Вы можете участвовать, если:</p>
+<ul>
+<li>вам исполнилось 18 лет;</li>
+<li>у вас нет диагностированных психических или неврологических расстройств;</li>
+<li>вы являетесь носителем якутского и русского языков.</li>
+</ul>
 <p><strong>Добровольность участия.</strong> Участие добровольно. Вы можете отказаться от участия сейчас или прекратить его на любом этапе без негативных последствий.</p>
-<p><strong>Конфиденциальность и обработка данных.</strong> В исследовании используется индивидуальный код участника. Пожалуйста, не вводите ФИО, точную дату рождения или другие прямые идентификаторы. Я даю согласие на обработку ответов и сведений анкеты исключительно для целей исследования. Данные будут храниться на защищённых электронных носителях, доступны исследователю и не будут передаваться третьим лицам; результаты будут представлены в обобщённом виде.</p>
-<p>В целом участие не предполагает каких-либо рисков. Вы можете отказаться от участия на любом этапе.</p>
+
+<p><strong>Конфиденциальность и обработка данных.</strong> В исследовании используется индивидуальный код участника. Пожалуйста, не вводите ФИО, точную дату рождения или другие прямые идентификаторы. Данные будут храниться на защищённых электронных носителях, доступны исследователю и не будут передаваться третьим лицам; результаты будут представлены в обобщённом виде.</p>
+
 <p>По вопросам об исследовании можно написать: <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
 <p><strong>Подтверждение согласия.</strong> Подписывая данную форму информированного согласия, я подтверждаю, что прочитал(а) и понял(а) цели, процедуру, методы и возможные неудобства участия в исследовании. У меня была возможность задать все интересующие меня вопросы. Я получил(а) удовлетворительные ответы и уточнения по всем вопросам, интересовавшим меня в связи с данным исследованием. Я даю своё согласие на участие в исследовании.</p></div>
 <form id="consentForm">
 <div class="field"><label><input type="checkbox" name="consent" value="yes" required> Я подтверждаю информированное согласие на участие в эксперименте.</label></div>
 ${field('adult','Подтверждаю, что мне исполнилось 18 лет','radio',{options:['Да'],required:true})}
 ${field('healthScreen','Есть ли у вас диагностированные психические или неврологические расстройства?','radio',{options:['Нет','Да'],required:true})}
-${isBilingual?field('bilingualEligibility','Вы с раннего детства владеете якутским и русским языками?','radio',{options:['Да','Нет'],required:true}):''}
 <div class="buttons"><button class="btn" type="submit">Продолжить</button></div></form>
 <p class="small">Ответ на вопрос о здоровье используется только для проверки критериев участия и не сохраняется в таблице исследования. Если вы выберете «Да», продолжить участие будет нельзя.</p>`);
  document.getElementById('consentForm').addEventListener('submit',e=>{e.preventDefault();const f=readForm(e.currentTarget);if(f.healthScreen==='Да'){panel('<div class="success"><h1>Спасибо за интерес к исследованию</h1><p>К сожалению, по критериям данного исследования вы не можете продолжить участие.</p></div>');return;}if(isBilingual&&f.bilingualEligibility!=='Да'){panel('<div class="success"><h1>Спасибо за интерес к исследованию</h1><p>Это исследование рассчитано на участников, с раннего детства владеющих якутским и русским языками.</p></div>');return;}participant={group,consent:true,participant_code:makeCode(),consent_timestamp:new Date().toISOString()};renderQuestionnaire();});}
@@ -54,7 +62,11 @@ ${field('education_other','Если выбрали «Другое», уточн�
 ${field('age','Возраст (полных лет)','number',{min:18,max:120})}
 <div class="buttons"><button class="btn" type="submit">Далее</button></div></form>`);
  document.getElementById('questionnaireForm').addEventListener('submit',e=>{e.preventDefault();questionnaire=readForm(e.currentTarget);participant.participant_code=questionnaire.participant_code;renderInstructions();});}
-function languageTable(name,label){return `<div class="field"><label>${label}</label><div class="grid3">${field(name+'_understand','Понимание','select',{options:scaleOptions})}${field(name+'_speak','Говорение','select',{options:scaleOptions})}${field(name+'_read','Чтение','select',{options:scaleOptions})}</div></div>`;}
+
+function languageTable(name,label){
+ const optional = name.startsWith('other');
+ return `<div class="field"><label>${label}</label><div class="grid3">${field(name+'_understand','Понимание','select',{options:scaleOptions,required:!optional})}${field(name+'_speak','Говорение','select',{options:scaleOptions,required:!optional})}${field(name+'_read','Чтение','select',{options:scaleOptions,required:!optional})}</div></div>`;
+}
 function renderBilingualQuestionnaire(){
  const useRows=['Чтение','Просмотр телевизора','Переписка (мессенджеры и т. п.)','Социальные сети','Заметки и списки','Радио, подкасты или музыка','Общение с семьёй','Общение с друзьями'];
  const useOptions=['Только якутский','В основном якутский','Якутский и русский в равной степени','В основном русский','Только русский'];
@@ -79,7 +91,7 @@ ${field('gender','Пол','radio',{options:['Мужчина','Женщина','�
 <div class="buttons"><button class="btn" type="submit">Далее</button></div></form>`);
  document.getElementById('questionnaireForm').addEventListener('submit',e=>{e.preventDefault();const f=e.currentTarget;if(!f.reportValidity())return;const data=readForm(f);const sumKeys=(prefix)=>['yakut','russian','other1','other2','other3'].map(k=>Number(data[prefix+k]||0)).reduce((a,b)=>a+b,0);if(sumKeys('current_use_')!==100){alert('В вопросе о текущем использовании языков сумма процентов должна составлять 100%.');return;}if(sumKeys('reading_preference_')!==100){alert('В вопросе о предпочтении чтения сумма процентов должна составлять 100%.');return;}questionnaire=data;participant.participant_code=data.participant_code||participant.participant_code;renderInstructions();});
 }
-function renderInstructions(){stage='instructions';setProgress(18);panel(`<h1>Инструкция</h1><p>Пожалуйста, внимательно прочитайте инструкцию.</p><p>Вам будут предъявляться контекстные предложения и три слова в начальной форме, выделенные крупным шрифтом. Ваше задание — прочитать контекст и самостоятельно составить ответ, используя все три слова. Вы можете изменять их форму и выбирать порядок слов.</p><div class="note"><strong>Пример</strong><p>— Привет! Как дела?</p><p><strong>Слова для ответа:</strong> ХОРОШО, Я, ВСЁ</p><p><strong>Ответ:</strong> У меня всё хорошо.</p></div><p>Старайтесь выполнять задания, не задумываясь слишком долго. Нет единственно правильного порядка слов, но постарайтесь составить естественный ответ, подходящий к контексту. Используйте все три слова и не добавляйте другие смысловые слова, если в этом нет необходимости.</p><p>Во время эксперимента вам будет предложен отдых после каждых 20 заданий. Перед каждым заданием в центре экрана на короткое время появится крест. После него появится контекст и слова для ответа. Введите ответ в поле внизу и нажмите «Далее». Задания будут показаны в случайном порядке.</p><div class="buttons"><button id="startButton" class="btn">Начать эксперимент</button></div>`);document.getElementById('startButton').addEventListener('click',startExperiment);}
+function renderInstructions(){stage='instructions';setProgress(18);panel(`<h1>Инструкция</h1><p>Пожалуйста, внимательно прочитайте инструкцию.</p><p>Вам будут предъявляться контекстные предложения и три слова в начальной форме, выделенные крупным шрифтом. Ваше задание — прочитать контекст и самостоятельно составить ответ, используя все три слова. Вы можете изменять их форму.</p><div class="note"><strong>Пример</strong><p>— Привет! Как дела?</p><p><strong>Слова для ответа:</strong> ХОРОШО, Я, ВСЁ, У</p><p><strong>Ответ:</strong> У меня всё хорошо.</p></div><p>Старайтесь выполнять задания, не задумываясь слишком долго. Помните, что нет правильных и неправильных ответов, мы не проверяем ваши знания.</p><p>Во время эксперимента вам будет предложен отдых после каждых 20 заданий. Перед каждым заданием в центре экрана на короткое время появится крест. После него появится контекст и слова для ответа. Введите ответ в поле внизу и нажмите «Далее».</p><div class="buttons"><button id="startButton" class="btn">Начать эксперимент</button></div>`);document.getElementById('startButton').addEventListener('click',startExperiment);}
 async function loadStimuli(){const r=await fetch('stimuli.json');if(!r.ok)throw new Error('Не удалось загрузить список стимулов');return r.json();}
 function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
 async function startExperiment(){try{const data=await loadStimuli();assignedList=1+Math.floor(Math.random()*3);trials=shuffle(data.lists[assignedList-1]).map((t,i)=>({...t,displayWords:shuffle(t.words),presentationIndex:i+1}));trialIndex=0;completedTrials=[];experimentStart=performance.now();showFixation();}catch(err){panel(`<h1>Ошибка загрузки</h1><p>${escapeHtml(err.message)}. Проверьте, что файл stimuli.json размещён рядом с index.html.</p>`);}}
