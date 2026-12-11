@@ -23,7 +23,12 @@ function field(name,label,type='text',opts={}){
 }
 function readForm(form){const out={};new FormData(form).forEach((v,k)=>{if(out[k]!==undefined){out[k]=Array.isArray(out[k])?[...out[k],v]:[out[k],v]}else out[k]=v});return out;}
 function makeCode(){return 'YK-'+Math.random().toString(36).slice(2,8).toUpperCase();}
-function renderConsent(){stage='consent';setProgress(3);const duration=isBilingual?'20–25':'12–15';panel(`<h1>Здравствуйте!</h1>
+
+function renderConsent(){
+  stage = 'consent';
+  setProgress(3);
+
+  panel(`<h1>Здравствуйте!</h1>
 
 <p>Спасибо, что согласились принять участие в нашем эксперименте.</p>
 
@@ -35,21 +40,45 @@ function renderConsent(){stage='consent';setProgress(3);const duration=isBilingu
 <ul>
 <li>вам исполнилось 18 лет;</li>
 <li>у вас нет диагностированных психических или неврологических расстройств;</li>
-<li>вы являетесь носителем якутского и русского языков.</li>
+${isBilingual ? '<li>вы являетесь носителем якутского и русского языков.</li>' : ''}
 </ul>
+
 <p><strong>Добровольность участия.</strong> Участие добровольно. Вы можете отказаться от участия сейчас или прекратить его на любом этапе без негативных последствий.</p>
 
 <p><strong>Конфиденциальность и обработка данных.</strong> В исследовании используется индивидуальный код участника. Пожалуйста, не вводите ФИО, точную дату рождения или другие прямые идентификаторы. Данные будут храниться на защищённых электронных носителях, доступны исследователю и не будут передаваться третьим лицам; результаты будут представлены в обобщённом виде.</p>
 
 <p>По вопросам об исследовании можно написать: <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
-<p><strong>Подтверждение согласия.</strong> Подписывая данную форму информированного согласия, я подтверждаю, что прочитал(а) и понял(а) цели, процедуру, методы и возможные неудобства участия в исследовании. У меня была возможность задать все интересующие меня вопросы. Я получил(а) удовлетворительные ответы и уточнения по всем вопросам, интересовавшим меня в связи с данным исследованием. Я даю своё согласие на участие в исследовании.</p></div>
+
+<p><strong>Подтверждение согласия.</strong> Подписывая данную форму информированного согласия, я подтверждаю, что прочитал(а) и понял(а) цели, процедуру, методы и возможные неудобства участия в исследовании. У меня была возможность задать все интересующие меня вопросы. Я получил(а) удовлетворительные ответы и уточнения по всем вопросам, интересовавшим меня в связи с данным исследованием. Я даю своё согласие на участие в исследовании.</p>
+
 <form id="consentForm">
 <div class="field"><label><input type="checkbox" name="consent" value="yes" required> Я подтверждаю информированное согласие на участие в эксперименте.</label></div>
 ${field('adult','Подтверждаю, что мне исполнилось 18 лет','radio',{options:['Да'],required:true})}
 ${field('healthScreen','Есть ли у вас диагностированные психические или неврологические расстройства?','radio',{options:['Нет','Да'],required:true})}
-<div class="buttons"><button class="btn" type="submit">Продолжить</button></div></form>
+<div class="buttons"><button class="btn" type="submit">Продолжить</button></div>
+</form>
+
 <p class="small">Ответ на вопрос о здоровье используется только для проверки критериев участия и не сохраняется в таблице исследования. Если вы выберете «Да», продолжить участие будет нельзя.</p>`);
- document.getElementById('consentForm').addEventListener('submit',e=>{e.preventDefault();const f=readForm(e.currentTarget);if(f.healthScreen==='Да'){panel('<div class="success"><h1>Спасибо за интерес к исследованию</h1><p>К сожалению, по критериям данного исследования вы не можете продолжить участие.</p></div>');participant={group,consent:true,participant_code:makeCode(),consent_timestamp:new Date().toISOString()};renderQuestionnaire();});}
+
+  document.getElementById('consentForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = readForm(e.currentTarget);
+
+    if (f.healthScreen === 'Да') {
+      panel('<div class="success"><h1>Спасибо за интерес к исследованию</h1><p>К сожалению, по критериям данного исследования вы не можете продолжить участие.</p></div>');
+      return;
+    }
+
+    participant = {
+      group,
+      consent: true,
+      participant_code: makeCode(),
+      consent_timestamp: new Date().toISOString()
+    };
+
+    renderQuestionnaire();
+  });
+}
 function renderQuestionnaire(){stage='questionnaire';setProgress(10);if(isBilingual)renderBilingualQuestionnaire();else renderMonolingualQuestionnaire();}
 function renderMonolingualQuestionnaire(){panel(`<h1>Анкета</h1><p class="muted">Пожалуйста, ответьте на вопросы. Не указывайте имя или фамилию.</p><form id="questionnaireForm">
 <div class="field"><label>Ваш индивидуальный код участника</label><div class="note"><strong>${participant.participant_code}</strong><p class="small">Используйте этот код для обозначения своих ответов. Он не содержит даты рождения или инициалов.</p></div><input type="hidden" name="participant_code" value="${participant.participant_code}"></div>
