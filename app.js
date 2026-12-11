@@ -108,7 +108,7 @@ function renderBilingualQuestionnaire(){
  panel(`<h1>Анкета о языковом опыте</h1><p class="muted">Сокращённая русскоязычная версия LEAP-Q для малых языков России. Отвечайте исходя из вашего опыта использования якутского и русского языков.</p><form id="questionnaireForm">
 <div class="note"><strong>Код участника: ${participant.participant_code}</strong><p class="small">Код автоматически создан и не включает ваши инициалы или дату рождения.</p></div>
 ${field('age','Возраст (полных лет)','number',{min:18,max:120})}
-${field('gender','Пол','radio',{options:['Мужчина','Женщина','Предпочитаю не указывать']})}
+${field('gender','Пол','radio',{options:['Мужчина','Женщина']})}
 <div class="section"><h2>1. Языки, которыми вы владеете</h2><p>Перечислите языки по уровню владения в порядке убывания.</p>${langSlots}</div>
 <div class="section"><h2>2. Порядок освоения языков</h2><p>Перечислите языки в порядке их освоения, начиная с родного.</p>${orderSlots}</div>
 <div class="section"><h2>3. Использование языков в настоящее время</h2><p>Укажите проценты. Сумма должна составлять 100%.</p><div class="grid2">${usePercent}</div></div>
